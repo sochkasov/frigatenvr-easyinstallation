@@ -124,7 +124,7 @@ check_docker() {
 
     # Add Docker's official GPG key:
     sudo apt-get update
-    sudo apt-get install -y ca-certificates curl ubuntu-drivers-common
+    sudo apt-get install -y ca-certificates curl
     sudo install -m 0755 -d /etc/apt/keyrings
     sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
     sudo chmod a+r /etc/apt/keyrings/docker.asc
@@ -449,6 +449,8 @@ RUN uv pip install --system onnx onnxruntime onnx-simplifier>=0.4.1
 ARG MODEL_SIZE
 ADD https://github.com/WongKinYiu/yolov9/releases/download/v0.1/yolov9-${MODEL_SIZE}-converted.pt yolov9-${MODEL_SIZE}.pt
 RUN sed -i "s/ckpt = torch.load(attempt_download(w), map_location='cpu')/ckpt = torch.load(attempt_download(w), map_location='cpu', weights_only=False)/g" models/experimental.py
+ENV ONEDNN_MAX_CPU_ISA=AVX2 ATEN_CPU_CAPABILITY=default
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
 RUN python3 export.py --weights ./yolov9-${MODEL_SIZE}.pt --imgsz 320 --simplify --include onnx
 FROM scratch
 ARG MODEL_SIZE
